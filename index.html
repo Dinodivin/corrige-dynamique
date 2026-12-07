@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corrigé Dynamique ch. 8</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair, rigoureux, cahier de corrigé d'école d'ingénieurs
+   IDEA: le corrigé type d'un poly ENSM — schéma redessiné puis démarche pas à pas
+   PICTURE: un schéma technique propre en tête de chaque exercice, efforts en orange
+   COLOUR and TYPE: blanc, bleu marine ENSM, orange pour vecteurs/résultats ; IBM Plex Sans + KaTeX
+   LAYOUT: sommaire en ligne, une section par exercice, questions numérotées, résultats encadrés */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14212b,#e3eaf0);--mut:light-dark(#566673,#9fb0bd);--sea:light-dark(#0b3a5b,#7fb6dc);--acc:light-dark(#d9480f,#ff8a4c);--grn:light-dark(#2b8a3e,#69db7c);--pan:light-dark(#f1f5f8,#17222d);--line:light-dark(#d5dee5,#2a3946);--red:light-dark(#c92a2a,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;color:var(--sea);margin:0}
+.scroll{overflow-x:auto}.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--acc)"/></marker>
+<marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sea)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--grn)"/></marker>
+<marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d9480f"/></marker><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1864ab"/></marker><marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2b8a3e"/></marker></defs></svg>
+
+<style>
+header.band{background:var(--sea);color:#fff}
+header h1{color:#fff;font-size:clamp(30px,5vw,46px)}
+header p{max-width:66ch;margin:.7em 0 0;color:#dce9f3}
+nav{position:relative;background:var(--pan);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:8px 12px;border-radius:8px;color:var(--sea);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--bg);outline:2px solid var(--sea)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band"><div class="wrap">
+<h1>Dynamique, chapitre 8 : corrigé détaillé</h1>
+<p>Tous les exercices du poly (p. 29 à 60). En rouge : les exercices faits en cours, à réviser en priorité (8.1.1, 8.1.2, 8.2.2, 8.2.4, 8.2.6, 8.2.7)., schémas redessinés et chaque question démontrée. Numérotation du poly 2026-2027 (8.1.1 → 8.2.8) : les anciennes versions numérotent parfois 8.3.x la masse en rotation et l'aube de turbine.</p>
+</div></header>
+<nav><div class="scroll">
+<a class="prio" href="#e811">8.1.1 Pétanque</a><a class="prio" href="#e812">8.1.2 Wagons</a><a href="#e813">8.1.3 Volants</a><a href="#e814">8.1.4 Chariot</a><a href="#e821">8.2.1 Pompe</a><a class="prio" href="#e822">8.2.2 Catapultage</a><a href="#e823">8.2.3 Pierre qui roule</a><a class="prio" href="#e824">8.2.4 Masse en rotation</a><a href="#e825">8.2.5 Aube</a><a class="prio" href="#e826">8.2.6 Roue TPL-67C</a><a class="prio" href="#e827">8.2.7 Grue</a><a href="#e828">8.2.8 Cycliste</a>
+</div></nav>
+
+<style>
+.prio h2{color:var(--red)}.prio h2::after{content:"Prioritaire, fait en cours";display:inline-block;vertical-align:middle;margin-left:12px;font-size:13px;font-weight:600;color:#fff;background:var(--red);padding:3px 10px;border-radius:20px}
+section.prio{border-left:6px solid var(--red)}nav a.prio{color:var(--red);font-weight:700}
+.poly{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.poly .ovf{grid-column:1/-1;max-width:none;margin:0}.poly figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.poly img,.ov img{display:block;width:100%;height:auto}.poly figcaption,.ovf figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.ovf{margin:12px 0;background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px;max-width:760px}
+.ov{position:relative}.ov svg{position:absolute;inset:0;width:100%;height:100%}
+.ov line{stroke-width:4.5}.ov text{font:700 19px "IBM Plex Sans",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5px}
+section.ex{border-bottom:1px solid var(--line)}
+section.ex h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:6px}
+.tag{color:var(--mut);font-size:14px;margin:0 0 18px}
+.fig{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0 22px}
+.fig svg{display:block;width:100%;height:auto;color:var(--ink);font-family:"IBM Plex Sans",sans-serif}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.q{margin:22px 0 0;padding-left:44px;position:relative}
+.q>b.n{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--sea);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.q h3{font-size:17px;color:var(--ink);line-height:1.35;margin:4px 0 6px}
+.res{border-left:4px solid var(--acc);background:var(--pan);padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.note{font-size:14px;color:var(--mut)}
+.data{font-size:15px;background:var(--pan);border-radius:8px;padding:10px 14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--sea)}
+svg .o{stroke:var(--acc);fill:none;stroke-width:2.4}svg .s{stroke:var(--sea);fill:none;stroke-width:2}
+svg .k{stroke:currentColor;fill:none;stroke-width:1.6}svg .t{fill:currentColor;font-size:15px}svg .to{fill:var(--acc);font-size:15px;font-weight:600}svg .ts{fill:var(--sea);font-size:15px;font-weight:600}
+svg .bx{fill:var(--bg);stroke:currentColor;stroke-width:1.6}svg .gr{fill:var(--line)}svg .d{stroke:var(--mut);stroke-dasharray:5 4;fill:none}
+</style>
+
+<!-- ============ 8.1.1 ============ -->
+<section class="ex band prio" id="e811"><div class="wrap">
+<h2>8.1.1 La pétanque sur glace</h2>
+<p class="tag">Choc élastique : conservation de la quantité de mouvement et de l'énergie cinétique.</p>
+<div class="poly"><figure class="ovf"><div class="ov"><img src="img/p811.jpg" alt="Figure du poly p. 29 avec les forces : P et N se compensent (système pseudo-isolé)."><svg viewBox="0 0 952 281"><line x1="170" y1="86" x2="170" y2="175" stroke="#d9480f" marker-end="url(#mr)"/><text x="180" y="190" fill="#d9480f">P₁ (0 ; −m₁g ; 0)</text><line x1="140" y1="120" x2="140" y2="48" stroke="#1864ab" marker-end="url(#mb)"/><text x="8" y="22" fill="#1864ab">N₁ (0 ; m₁g ; 0)</text><line x1="235" y1="40" x2="330" y2="40" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="240" y="28" fill="#2b8a3e">v₁ᵢ x</text><line x1="502" y1="75" x2="502" y2="170" stroke="#d9480f" marker-end="url(#mr)"/><text x="512" y="190" fill="#d9480f">P₂ (0 ; −m₂g ; 0)</text><line x1="470" y1="120" x2="470" y2="40" stroke="#1864ab" marker-end="url(#mb)"/><text x="420" y="40" fill="#1864ab">N₂</text><circle cx="170" cy="86" r="5" fill="#d9480f"/><circle cx="502" cy="75" r="5" fill="#d9480f"/></svg></div><figcaption>Figure du poly p. 29 avec les forces : P et N se compensent (système pseudo-isolé).</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 200">
+<rect x="20" y="140" width="660" height="50" class="gr"/><line x1="20" y1="140" x2="680" y2="140" class="k"/>
+<text x="30" y="178" class="t">Banquise (0) — frottements négligés</text>
+<line x1="40" y1="140" x2="40" y2="30" class="k" marker-end="url(#ai)"/><text x="48" y="36" class="t">y</text>
+<line x1="40" y1="140" x2="670" y2="140" class="k" marker-end="url(#ai)"/><text x="660" y="130" class="t">x</text>
+<rect x="110" y="90" width="80" height="50" rx="14" class="bx"/><text x="118" y="108" class="t">(1)</text><circle cx="150" cy="115" r="3" fill="currentColor"/><text x="157" y="124" class="t">G₁</text>
+<line x1="195" y1="80" x2="290" y2="80" class="o" marker-end="url(#ao)"/><text x="205" y="70" class="to">v₁ᵢ x</text>
+<rect x="420" y="85" width="90" height="55" rx="14" class="bx"/><text x="428" y="104" class="t">(2)</text><circle cx="465" cy="112" r="3" fill="currentColor"/><text x="472" y="121" class="t">G₂</text>
+<text x="420" y="72" class="t">v₂ᵢ = 0</text>
+</svg><figcaption>Avant le choc : (1) arrive à v₁ᵢ, (2) au repos. Après : v₁f et v₂f selon x.</figcaption></figure>
+<p>Système {1+2} isolé (poids et réactions de la glace se compensent sur \(\vec y\), pas de frottement sur \(\vec x\)) : \(\left[\frac{d\vec q_{1+2}}{dt}\right]_{R_0}=\vec 0\).</p>
+
+<div class="q"><b class="n">1</b><h3>Quantité de mouvement avant l'impact</h3>
+\[\vec q_{i\,1+2}=\vec q_{i1}+\vec q_{i2}=m_1\vec V_{G_1\in1/0}+m_2\vec V_{G_2\in2/0}=m_1v_{1i}\,\vec x+m_2\cdot\vec 0\]
+<div class="res">\(\vec q_{i\,1+2}=m_1v_{1i}\,\vec x\)</div></div>
+
+<div class="q"><b class="n">2</b><h3>Quantité de mouvement après l'impact</h3>
+<div class="res">\(\vec q_{f\,1+2}=(m_1v_{1f}+m_2v_{2f})\,\vec x\)</div></div>
+
+<div class="q"><b class="n">3</b><h3>Conservation (relation A)</h3>
+<p>Système isolé donc \(\vec q_{i\,1+2}=\vec q_{f\,1+2}\). On projette sur \(\vec x\) :</p>
+<div class="res">\(m_1v_{1i}=m_1v_{1f}+m_2v_{2f}\qquad(A)\)</div></div>
+
+<div class="q"><b class="n">4</b><h3>Énergie cinétique avant</h3>
+<p>Solides en translation : \(E_C=\tfrac12 mV_G^2\).</p>
+<div class="res">\(E_{Ci\,1+2}=\tfrac12m_1v_{1i}^2+\tfrac12m_2\cdot0^2=\tfrac12m_1v_{1i}^2\)</div></div>
+
+<div class="q"><b class="n">5</b><h3>Énergie cinétique après</h3>
+<div class="res">\(E_{Cf\,1+2}=\tfrac12m_1v_{1f}^2+\tfrac12m_2v_{2f}^2\)</div></div>
+
+<div class="q"><b class="n">6</b><h3>Conservation de l'énergie cinétique (relation B)</h3>
+<p>Choc non dissipatif : \(E_{Ci}=E_{Cf}\), on simplifie par ½ :</p>
+<div class="res">\(m_1v_{1i}^2=m_1v_{1f}^2+m_2v_{2f}^2\qquad(B)\)</div></div>
+
+<div class="q"><b class="n">7</b><h3>Séparer (1) à gauche, (2) à droite</h3>
+\[(A)\;:\;m_1(v_{1i}-v_{1f})=m_2v_{2f}\qquad (B)\;:\;m_1(v_{1i}^2-v_{1f}^2)=m_2v_{2f}^2\]
+<p>Avec \(a^2-b^2=(a+b)(a-b)\) :</p>
+<div class="res">\((B)\;:\;m_1(v_{1i}+v_{1f})(v_{1i}-v_{1f})=m_2v_{2f}^2\)</div></div>
+
+<div class="q"><b class="n">8</b><h3>Rapport (B)/(A) → relation C</h3>
+\[\frac{m_1(v_{1i}+v_{1f})(v_{1i}-v_{1f})}{m_1(v_{1i}-v_{1f})}=\frac{m_2v_{2f}^2}{m_2v_{2f}}\]
+<p>La division n'est permise que si \(v_{1i}\neq v_{1f}\) (donc \(v_{2f}\ne0\)) : c'est la condition, il faut qu'il y ait vraiment un choc. On simplifie :</p>
+<div class="res">\(v_{1i}+v_{1f}=v_{2f}\qquad(C)\)</div></div>
+
+<div class="q"><b class="n">9</b><h3>Calcul de v₁f puis v₂f</h3>
+<p>On remplace \(v_{2f}\) de (C) dans (A) :</p>
+\[m_1v_{1i}-m_1v_{1f}=m_2v_{1i}+m_2v_{1f}\iff v_{1f}(m_1+m_2)=v_{1i}(m_1-m_2)\]
+<p>Puis \(v_{2f}=v_{1i}+v_{1f}=v_{1i}\dfrac{(m_1+m_2)+(m_1-m_2)}{m_1+m_2}\) :</p>
+<div class="res">\(v_{1f}=\dfrac{m_1-m_2}{m_1+m_2}\,v_{1i}\qquad v_{2f}=\dfrac{2m_1}{m_1+m_2}\,v_{1i}\)</div></div>
+
+<div class="q"><b class="n">10</b><h3>Applications avec v₁ᵢ = 5 m/s</h3>
+<div class="scroll"><table><thead><tr><th>Cas</th><th>v₁f (m/s)</th><th>v₂f (m/s)</th><th>Interprétation</th></tr></thead><tbody>
+<tr><td>200 / 200 kg</td><td>0</td><td>5,00</td><td style="text-align:left">Masses égales : (1) s'arrête net, (2) repart avec toute la vitesse (le « carreau »).</td></tr>
+<tr><td>20 / 220 kg</td><td>−4,17</td><td>0,83</td><td style="text-align:left">Projectile léger : il rebondit en arrière, la cible bouge à peine.</td></tr>
+<tr><td>220 / 20 kg</td><td>4,17</td><td>9,17</td><td style="text-align:left">Projectile lourd : il continue presque sans ralentir, la cible part plus vite que lui.</td></tr>
+<tr><td>2000 / 2 kg</td><td>4,99</td><td>9,99</td><td style="text-align:left">Cas limite m₁ ≫ m₂ : v₁f → v₁ᵢ et v₂f → 2v₁ᵢ.</td></tr>
+</tbody></table></div>
+<p class="note">Ex. cas 2 : \(v_{1f}=5\times\frac{20-220}{240}=-4{,}17\) m/s ; \(v_{2f}=5\times\frac{40}{240}=0{,}83\) m/s. Vérification : \(v_{1i}+v_{1f}=v_{2f}\).</p></div>
+</div></section>
+
+<!-- ============ 8.1.2 ============ -->
+<section class="ex band prio" id="e812"><div class="wrap">
+<h2>8.1.2 L'accrochage des wagons</h2>
+<p class="tag">Choc mou : la quantité de mouvement se conserve, pas l'énergie cinétique.</p>
+<div class="poly"><figure class="ovf"><div class="ov"><img src="img/p812.jpg" alt="Figure du poly p. 31 avec les forces : P et N se compensent sur y, rien sur x (pseudo-isolé)."><svg viewBox="0 0 952 161"><line x1="165" y1="75" x2="165" y2="150" stroke="#d9480f" marker-end="url(#mr)"/><text x="175" y="150" fill="#d9480f">P₁</text><line x1="135" y1="127" x2="135" y2="60" stroke="#1864ab" marker-end="url(#mb)"/><text x="100" y="60" fill="#1864ab">N₁</text><line x1="230" y1="22" x2="330" y2="22" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="340" y="28" fill="#2b8a3e">v₁ᵢ x</text><line x1="457" y1="75" x2="457" y2="150" stroke="#d9480f" marker-end="url(#mr)"/><text x="467" y="150" fill="#d9480f">P₂</text><line x1="427" y1="127" x2="427" y2="60" stroke="#1864ab" marker-end="url(#mb)"/><text x="392" y="60" fill="#1864ab">N₂</text><circle cx="165" cy="75" r="5" fill="#d9480f"/><circle cx="457" cy="75" r="5" fill="#d9480f"/></svg></div><figcaption>Figure du poly p. 31 avec les forces : P et N se compensent sur y, rien sur x (pseudo-isolé).</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 190">
+<line x1="30" y1="150" x2="680" y2="150" stroke="currentColor" stroke-width="5"/><text x="30" y="178" class="t">Voie ferrée (0)</text>
+<line x1="30" y1="150" x2="30" y2="40" class="k" marker-end="url(#ai)"/><text x="38" y="46" class="t">y</text><text x="662" y="140" class="t">x</text>
+<rect x="90" y="80" width="150" height="58" rx="8" class="bx"/><circle cx="118" cy="142" r="8" class="bx"/><circle cx="212" cy="142" r="8" class="bx"/><text x="98" y="100" class="t">(1)  m₁</text><circle cx="165" cy="110" r="3" fill="currentColor"/><text x="172" y="118" class="t">G₁</text>
+<line x1="240" y1="100" x2="252" y2="100" class="k"/><rect x="252" y="94" width="5" height="12" fill="currentColor"/>
+<line x1="150" y1="64" x2="250" y2="64" class="o" marker-end="url(#ao)"/><text x="160" y="56" class="to">v₁ᵢ</text>
+<rect x="400" y="80" width="150" height="58" rx="8" class="bx"/><circle cx="428" cy="142" r="8" class="bx"/><circle cx="522" cy="142" r="8" class="bx"/><text x="408" y="100" class="t">(2)  m₂</text><circle cx="475" cy="110" r="3" fill="currentColor"/><text x="482" y="118" class="t">G₂</text>
+<rect x="393" y="94" width="5" height="12" fill="currentColor"/><text x="420" y="64" class="t">v₂ᵢ = 0</text>
+</svg><figcaption>Après l'accrochage, les deux wagons forment un seul solide de vitesse v_f.</figcaption></figure>
+
+<div class="q"><b class="n">1</b><h3>Quantité de mouvement avant impact</h3>
+<div class="res">\(\vec q_{i\,1+2}=m_1v_{1i}\,\vec x+m_2\,\vec 0=m_1v_{1i}\,\vec x\)</div></div>
+<div class="q"><b class="n">2</b><h3>Après impact</h3><p>Les deux wagons ont la même vitesse \(v_f\) (attelés) :</p>
+<div class="res">\(\vec q_{f\,1+2}=m_1v_f\vec x+m_2v_f\vec x=(m_1+m_2)\,v_f\,\vec x\)</div></div>
+<div class="q"><b class="n">3</b><h3>Conservation (relation A)</h3><p>Système pseudo-isolé (sur \(\vec y\), poids et réactions de la voie se compensent ; sur \(\vec x\), pas de frottement) :</p>
+<div class="res">\(m_1v_{1i}=(m_1+m_2)\,v_f\qquad(A)\)</div></div>
+<div class="q"><b class="n">4</b><h3>Vitesse après impact</h3>
+\[v_f=\frac{m_1}{m_1+m_2}\,v_{1i}=\frac{80}{80+60}\times2\]
+<div class="res">\(v_f=\dfrac{m_1}{m_1+m_2}v_{1i}=\dfrac{8}{7}\approx1{,}14\ \text{m/s}\)</div>
+<p class="note">Les masses en tonnes se simplifient dans le rapport : pas besoin de convertir ici.</p></div>
+<div class="q"><b class="n">5</b><h3>Énergie cinétique avant</h3><p>Ici il faut des kg : \(m_1=80\,000\) kg.</p>
+<div class="res">\(E_{Ci}=\tfrac12m_1v_{1i}^2=\tfrac12\times80\,000\times2^2=160\,000\ \text{J}=160\ \text{kJ}\)</div></div>
+<div class="q"><b class="n">6</b><h3>Énergie cinétique après</h3>
+\[E_{Cf}=\tfrac12(m_1+m_2)v_f^2=\tfrac12\times140\,000\times\left(\tfrac87\right)^2\]
+<div class="res">\(E_{Cf}\approx91\,430\ \text{J}\approx91{,}4\ \text{kJ}\)</div>
+<p class="note">Avec v_f arrondi à 1,14 on trouve 90 972 J : garde la valeur exacte 8/7 pour éviter l'erreur d'arrondi.</p></div>
+<div class="q"><b class="n">7</b><h3>Bilan énergétique</h3>
+\[\Delta E_C=E_{Cf}-E_{Ci}\approx-68\,600\ \text{J}\quad(-43\,\%)\]
+<p>Remarque : \(E_{Cf}/E_{Ci}=m_1/(m_1+m_2)=4/7\). Environ 68,6 kJ sont <b>dissipés dans l'attelage</b> (déformation des tampons, chaleur, bruit) : c'est un <b>choc mou</b>, inélastique. La quantité de mouvement se conserve (système pseudo-isolé), mais pas l'énergie cinétique : les forces intérieures (attelage) travaillent.</p></div>
+</div></section>
+
+<!-- ============ 8.1.3 ============ -->
+<section class="ex band" id="e813"><div class="wrap">
+<h2>8.1.3 Embrayage de deux volants</h2>
+<p class="tag">Conservation du moment cinétique autour de l'axe (D).</p>
+<div class="poly"><figure><img src="img/p813.jpg" alt="Figure du poly p. 33" loading="lazy"><figcaption>Figure du poly p. 33</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 220">
+<line x1="20" y1="110" x2="680" y2="110" class="d"/><line x1="40" y1="110" x2="640" y2="110" stroke="currentColor" stroke-width="4"/><text x="645" y="104" class="t">(D)</text>
+<g class="k"><line x1="70" y1="98" x2="104" y2="98"/><line x1="70" y1="122" x2="104" y2="122"/><line x1="230" y1="98" x2="264" y2="98"/><line x1="230" y1="122" x2="264" y2="122"/><line x1="400" y1="98" x2="434" y2="98"/><line x1="400" y1="122" x2="434" y2="122"/><line x1="560" y1="98" x2="594" y2="98"/><line x1="560" y1="122" x2="594" y2="122"/></g>
+<text x="76" y="88" class="t">P₁</text><text x="236" y="88" class="t">P₁'</text><text x="406" y="88" class="t">P₂</text><text x="566" y="88" class="t">P₂'</text>
+<rect x="150" y="30" width="26" height="160" class="bx"/><text x="150" y="22" class="t">V₁ (J₁)</text>
+<rect x="490" y="45" width="16" height="130" class="bx"/><text x="482" y="38" class="t">V₂ (J₂)</text>
+<rect x="315" y="84" width="8" height="52" fill="currentColor"/><rect x="329" y="84" width="8" height="52" fill="currentColor"/><text x="318" y="74" class="t">E</text>
+<path d="M140 200 a20 8 0 1 0 40 0" class="o" marker-end="url(#ao)"/><text x="188" y="210" class="to">ω₁</text>
+</svg><figcaption>V₁ lancé à ω₁, V₂ immobile ; l'embrayage E patine puis les deux tournent à ω₂.</figcaption></figure>
+
+<div class="q"><b class="n">1</b><h3>Moments d'inertie (cylindres homogènes, \(J=\tfrac12MR^2\))</h3>
+\[J_1=\tfrac12\times14\times0{,}70^2=3{,}43\ \text{kg·m}^2\qquad J_2=\tfrac12\times10\times0{,}85^2=3{,}61\ \text{kg·m}^2\]
+<div class="res">\(J_1=3{,}43\ \text{kg·m}^2\quad J_2\approx3{,}61\ \text{kg·m}^2\)</div></div>
+<div class="q"><b class="n">2</b><h3>Vitesse angulaire finale</h3>
+<p>On isole {V₁+V₂}. Le couple de friction de E est <b>intérieur</b> (V₁ sur V₂ et V₂ sur V₁, opposés) ; les paliers sont sans frottement ; poids et réactions passent par l'axe. Donc \(\sum M_{ext/D}=0\) : le moment cinétique sur (D) se conserve.</p>
+\[L_{avant}=J_1\omega_1+J_2\cdot0\qquad L_{après}=(J_1+J_2)\,\omega_2\]
+<p>\(\omega_1=3000\times\frac{2\pi}{60}=314{,}2\) rad/s.</p>
+<div class="res">\(\omega_2=\dfrac{J_1}{J_1+J_2}\,\omega_1=\dfrac{3{,}43}{7{,}04}\times314{,}2\approx153\ \text{rad/s}\ (\approx1460\ \text{tr/min})\)</div></div>
+<div class="q"><b class="n">3</b><h3>Variation d'énergie cinétique</h3>
+\[E_{Ci}=\tfrac12J_1\omega_1^2=\tfrac12\times3{,}43\times314{,}2^2\approx169{,}3\ \text{kJ}\qquad E_{Cf}=\tfrac12(J_1+J_2)\omega_2^2\approx82{,}4\ \text{kJ}\]
+<div class="res">\(\Delta E_C\approx-86{,}8\ \text{kJ}\ (-51\,\%)\)</div>
+<p>Pendant le patinage, le couple de friction travaille (glissement entre les garnitures) : l'énergie est <b>dissipée en chaleur dans l'embrayage</b>. Le système est <b>dissipatif</b> (comme le choc mou des wagons : c'est l'analogue en rotation).</p></div>
+</div></section>
+
+<!-- ============ 8.1.4 ============ -->
+<section class="ex band" id="e814"><div class="wrap">
+<h2>8.1.4 Freinage d'un chariot</h2>
+<p class="tag">Théorème de l'énergie cinétique avec le travail d'un ressort.</p>
+<div class="poly"><figure><img src="img/p814.jpg" alt="Figure du poly p. 34" loading="lazy"><figcaption>Figure du poly p. 34</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 200">
+<rect x="20" y="150" width="660" height="34" class="gr"/><line x1="20" y1="150" x2="680" y2="150" class="k"/><text x="30" y="174" class="t">Rails (2)</text>
+<rect x="90" y="80" width="280" height="50" rx="4" class="bx"/><circle cx="140" cy="135" r="15" class="bx"/><circle cx="320" cy="135" r="15" class="bx"/><text x="100" y="100" class="t">Chariot 1 (15 kg)</text>
+<line x1="210" y1="64" x2="290" y2="64" class="o" marker-end="url(#ao)"/><text x="215" y="56" class="to">v_max</text>
+<rect x="370" y="98" width="70" height="14" class="bx"/><text x="380" y="92" class="t">piston 5</text>
+<path d="M440 105 l10 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l10 -10" class="s"/><text x="450" y="80" class="ts">ressort 6</text>
+<rect x="510" y="70" width="110" height="80" class="bx"/><text x="525" y="125" class="t">butée 3 / bâti 4</text>
+<line x1="370" y1="140" x2="440" y2="140" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="376" y="160" class="t">x_max = 100 mm</text>
+</svg><figcaption>Le chariot comprime le ressort de raideur k = 11 538 N/m jusqu'à la course maximale.</figcaption></figure>
+<div class="q"><b class="n">→</b><h3>Vitesse maximale compatible avec la course</h3>
+<p><b>Système</b> : chariot 1 (+ piston 5, masse négligée). <b>Bilan</b> : poids et réactions en A, B (perpendiculaires au déplacement, travail nul, pas de frottement), force du ressort \(F=-kx\) qui s'oppose au mouvement.</p>
+<p><b>Travail du ressort</b> sur la course : \(W=\int_0^{x_{max}}-kx\,dx=-\tfrac12kx_{max}^2\).</p>
+<p><b>TEC</b> entre l'entrée en contact (vitesse v) et l'arrêt en fin de course (vitesse 0, cas limite) :</p>
+\[0-\tfrac12mv^2=-\tfrac12kx_{max}^2\iff v_{max}=x_{max}\sqrt{\frac km}=0{,}1\sqrt{\frac{11\,538}{15}}\]
+<div class="res">\(v_{max}=x_{max}\sqrt{k/m}\approx2{,}77\ \text{m/s}\ (\approx10\ \text{km/h})\)</div>
+<p class="note">Au-delà, le chariot arriverait en fin de course avec une vitesse non nulle : choc sur la butée.</p></div>
+</div></section>
+
+<!-- ============ 8.2.1 ============ -->
+<section class="ex band" id="e821"><div class="wrap">
+<h2>8.2.1 La pompe de cale</h2>
+<p class="tag">Théorème du moment cinétique sur l'axe du rotor : \(I\dot\omega=\sum C\).</p>
+<figure class="fig"><svg viewBox="0 0 700 230">
+<line x1="60" y1="190" x2="680" y2="190" class="k" marker-end="url(#ai)"/><line x1="60" y1="190" x2="60" y2="20" class="k" marker-end="url(#ai)"/>
+<text x="68" y="28" class="t">ω (rad/s)</text><text x="664" y="212" class="t">t</text>
+<path d="M60 190 L170 60 L470 60 L650 190" class="o"/>
+<line x1="60" y1="60" x2="170" y2="60" class="d"/><text x="10" y="65" class="t">157</text>
+<text x="80" y="110" class="ts">ω̇ = +3</text><text x="560" y="110" class="ts">ω̇ = −0,233</text>
+<text x="150" y="212" class="t">t₁ = 52,4 s</text><text x="250" y="52" class="t">régime 1500 tr/min</text><text x="440" y="212" class="t">coupure</text><text x="610" y="212" class="t">arrêt</text>
+<path d="M60 190 L170 60 L170 190z" fill="var(--acc)" opacity=".15"/><path d="M470 190 L470 60 L650 190z" fill="var(--acc)" opacity=".15"/>
+</svg><figcaption>Les aires hachurées sous ω(t) donnent les angles parcourus (θ = ∫ω dt).</figcaption></figure>
+<div class="q"><b class="n">1</b><h3>Couple moteur Cm</h3>
+<p>Système {pompe+moteur}, rotation autour de l'axe fixe \(\vec x\). TMC : \(\frac{d}{dt}(I\omega)=C_m+C_r\) avec \(C_r=-4{,}9\) N·m.</p>
+\[I\dot\omega=C_m+C_r\iff C_m=I\dot\omega-C_r=21\times3+4{,}9\]
+<div class="res">\(C_m=67{,}9\ \text{N·m}\)</div></div>
+<div class="q"><b class="n">2</b><h3>Temps de démarrage</h3>
+<p>\(\dot\omega\) constant donc \(\omega(t)=\dot\omega t\) (départ au repos). \(\omega_p=1500\times\frac{2\pi}{60}=157{,}1\) rad/s.</p>
+<div class="res">\(t_1=\dfrac{\omega_p}{\dot\omega}=\dfrac{157{,}1}{3}\approx52{,}4\ \text{s}\)</div></div>
+<div class="q"><b class="n">3</b><h3>Nombre de tours au démarrage</h3>
+\[\theta=\int_0^{t_1}\dot\omega t\,dt=\tfrac12\dot\omega t_1^2=\tfrac12\times3\times52{,}36^2\approx4112\ \text{rad}\]
+<p>(= aire du triangle \(\tfrac12\omega_pt_1\)). Un tour = 2π rad :</p>
+<div class="res">\(N=\dfrac{4112}{2\pi}\approx654\ \text{tours}\)</div></div>
+<div class="q"><b class="n">4</b><h3>Tours jusqu'à l'arrêt après coupure</h3>
+<p>Plus de couple moteur : \(I\dot\omega=C_r\Rightarrow\dot\omega=-\frac{4{,}9}{21}=-0{,}233\) rad/s².</p>
+\[\Delta t=\frac{0-\omega_p}{\dot\omega}=\frac{157{,}1}{0{,}233}\approx673\ \text{s}\qquad\theta=\tfrac12\omega_p\Delta t\approx52\,900\ \text{rad}\]
+<div class="res">\(N\approx\dfrac{52\,900}{2\pi}\approx8415\ \text{tours}\ (\approx11\ \text{min})\)</div></div>
+<div class="q"><b class="n">5</b><h3>À l'arrêt</h3>
+<p>Le rotor s'arrête et <b>reste</b> arrêté : le frottement sec s'annule quand ω = 0 (Cr = 0 au repos). Les équations avec Cr constant prédiraient à tort \(\omega(t)<0\) : le rotor repartirait en sens inverse. Le modèle n'est valable que pour ω > 0.</p></div>
+</div></section>
+
+<!-- ============ 8.2.2 ============ -->
+<section class="ex band prio" id="e822"><div class="wrap">
+<h2>8.2.2 Catapultage sur le Charles-de-Gaulle</h2>
+<p class="tag">PFD en translation rectiligne dans le référentiel du porte-avions (galiléen : translation rectiligne uniforme). Les questions commencent à 6 dans le poly.</p>
+<div class="poly"><figure><img src="img/p822a.jpg" alt="E-2C Hawkeye, p. 36" loading="lazy"><figcaption>E-2C Hawkeye, p. 36</figcaption></figure><figure class="ovf"><div class="ov"><img src="img/p822b.jpg" alt="Figure du poly p. 37 avec les forces sur l'avion (traînée et roulage négligés)."><svg viewBox="0 0 855 341"><line x1="259" y1="147" x2="390" y2="147" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="395" y="140" fill="#2b8a3e">F poussée (76 kN ; 0 ; 0)</text><line x1="259" y1="147" x2="259" y2="250" stroke="#d9480f" marker-end="url(#mr)"/><text x="268" y="262" fill="#d9480f">P (0 ; −Mg ; 0)</text><line x1="225" y1="172" x2="225" y2="95" stroke="#1864ab" marker-end="url(#mb)"/><text x="230" y="60" fill="#1864ab">N (0 ; Mg ; 0)</text><circle cx="259" cy="147" r="5" fill="#d9480f"/></svg></div><figcaption>Figure du poly p. 37 avec les forces sur l'avion (traînée et roulage négligés).</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 210">
+<path d="M20 140 L640 140 L560 200 L20 200z" class="gr"/><line x1="20" y1="140" x2="640" y2="140" class="k"/><text x="30" y="188" class="t">Porte-avions</text>
+<line x1="70" y1="140" x2="70" y2="30" class="k" marker-end="url(#ai)"/><text x="78" y="36" class="t">Y_PA</text>
+<line x1="70" y1="140" x2="660" y2="140" class="k" marker-end="url(#ai)"/><text x="650" y="130" class="t">X_PA</text>
+<text x="62" y="160" class="t">D</text><text x="574" y="160" class="t">F</text><line x1="580" y1="134" x2="580" y2="146" class="k"/>
+<path d="M90 128 L220 128 L240 120 L220 112 L110 112 L95 100 L90 100z" class="bx"/><ellipse cx="160" cy="98" rx="38" ry="6" class="bx"/>
+<circle cx="165" cy="120" r="3" fill="currentColor"/><text x="170" y="108" class="t">G</text>
+<line x1="245" y1="118" x2="330" y2="118" class="o" marker-end="url(#ao)"/><text x="250" y="108" class="to">F poussée / catapulte</text>
+<line x1="70" y1="168" x2="580" y2="168" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="300" y="162" class="t">L_c = 75 m</text>
+<line x1="640" y1="60" x2="560" y2="60" class="s" marker-end="url(#as)"/><text x="560" y="50" class="ts">vent 5 nd</text>
+<line x1="420" y1="60" x2="500" y2="60" class="s" marker-end="url(#as)"/><text x="380" y="50" class="ts">PA/fond 10 nd</text>
+</svg><figcaption>Le porte-avions avance face au vent : le vent apparent sur le pont vaut 10 + 5 = 15 nœuds.</figcaption></figure>
+<div class="q"><b class="n">6</b><h3>Accélération avec les seuls turbopropulseurs</h3>
+<p>Système : l'avion. Sur \(\vec Y_{PA}\) : poids et réaction du pont se compensent (pas de mouvement vertical). Sur \(\vec X_{PA}\) : poussée \(F=2\times38=76\) kN (traînée et roulage négligés). PFD :</p>
+\[M\vec a=\sum\vec F\Rightarrow a=\frac FM=\frac{76\,000}{20\,000}\]
+<div class="res">\(\vec a_{E-2C}=3{,}8\,\vec x_{PA}\ \text{m/s}^2\)</div></div>
+<div class="q"><b class="n">7</b><h3>Facteur G</h3><div class="res">\(n=a/g=3{,}8/10=0{,}38\ \text{G}\)</div></div>
+<div class="q"><b class="n">8</b><h3>Vitesse / porte-avions et vitesse air</h3>
+<p>On intègre \(a\) avec \(V(0)=0\) au point D : \(\vec V_{G/PA}=3{,}8t\,\vec x_{PA}+0\,\vec y_{PA}\) (y_G constant, donc composante verticale nulle).</p>
+<p>Vitesse de l'air par rapport au pont : le PA avance à 10 nd face à un vent de 5 nd, donc l'air arrive sur le pont à 15 nd = 15 × 1852/3600 = 7,72 m/s, dans le sens −x. L'avion « voit » donc l'air arriver de face à 7,72 m/s en plus de sa vitesse propre (composition des vitesses \(\vec V_{G/Air}=\vec V_{G/PA}+\vec V_{PA/Air}\)) :</p>
+<div class="res">\(\vec V_{G/PA}=3{,}8t\,\vec x_{PA}\qquad\vec V_{G/Air}=(3{,}8t+7{,}72)\,\vec x_{PA}\ \text{(m/s)}\)</div></div>
+<div class="q"><b class="n">9</b><h3>Chronogrammes</h3>
+<p>\(a(t)=3{,}8\) (constante) ; \(v(t)=3{,}8t\) (droite) ; \(x_G(t)=1{,}9t^2\) (parabole), de t = 0 à t_F ≈ 6,28 s.</p>
+<figure class="fig"><svg viewBox="0 0 700 170">
+<g transform="translate(20,10)"><line x1="20" y1="130" x2="200" y2="130" class="k" marker-end="url(#ai)"/><line x1="20" y1="130" x2="20" y2="10" class="k" marker-end="url(#ai)"/><text x="28" y="18" class="t">a</text><line x1="20" y1="70" x2="180" y2="70" class="o"/><text x="70" y="62" class="to">3,8</text><text x="170" y="150" class="t">6,28 s</text></g>
+<g transform="translate(250,10)"><line x1="20" y1="130" x2="200" y2="130" class="k" marker-end="url(#ai)"/><line x1="20" y1="130" x2="20" y2="10" class="k" marker-end="url(#ai)"/><text x="28" y="18" class="t">v</text><line x1="20" y1="130" x2="180" y2="30" class="o"/><text x="120" y="40" class="to">23,9 m/s</text></g>
+<g transform="translate(480,10)"><line x1="20" y1="130" x2="200" y2="130" class="k" marker-end="url(#ai)"/><line x1="20" y1="130" x2="20" y2="10" class="k" marker-end="url(#ai)"/><text x="28" y="18" class="t">x</text><path d="M20 130 Q100 130 180 30" class="o"/><text x="110" y="40" class="to">75 m</text></g>
+</svg></figure></div>
+<div class="q"><b class="n">10</b><h3>Temps de parcours D → F</h3>
+\[x_G(t_F)=\tfrac12at_F^2=L_c\iff t_F=\sqrt{\frac{2L_c}{a}}=\sqrt{\frac{150}{3{,}8}}\]
+<div class="res">\(t_F\approx6{,}28\ \text{s}\)</div></div>
+<div class="q"><b class="n">11</b><h3>Peut-il décoller ?</h3>
+<p>\(V_{G/PA}(t_F)=3{,}8\times6{,}28=23{,}9\) m/s, d'où \(V_{G/Air}=23{,}9+7{,}72=31{,}6\) m/s = 114 km/h.</p>
+<div class="res">Non : 114 km/h &lt; 138 km/h (vitesse de décrochage). L'avion tomberait à la mer.</div>
+<p class="note">C'est la vitesse <b>air</b> qui compte pour la portance, pas la vitesse sol ou pont.</p></div>
+<div class="q"><b class="n">14</b><h3>Effort apporté par la catapulte (q. 12-13 : mise en situation)</h3>
+<p>\(V_F=270\) km/h = 75 m/s / PA, efforts constants donc mouvement uniformément accéléré. Sans le temps, on utilise \(v^2=2ax\) :</p>
+\[a=\frac{V_F^2}{2L_c}=\frac{75^2}{150}=37{,}5\ \text{m/s}^2\qquad M a=F_{ext}+F_{moteurs}\]
+\[F_{ext}=Ma-F_{moteurs}=20\,000\times37{,}5-76\,000\]
+<div class="res">\(\vec F_{ext}\approx674\,\vec x_{PA}\ \text{kN}\) (moteurs en marche ; 750 kN au total)</div></div>
+<div class="q"><b class="n">15</b><h3>Nouvelle accélération</h3><div class="res">\(\|\vec a\|=37{,}5\ \text{m/s}^2\Rightarrow n=3{,}75\ \text{G}\)</div></div>
+<div class="q"><b class="n">16</b><h3>Nouveau temps de parcours</h3><div class="res">\(t_F=V_F/a=75/37{,}5=2{,}0\ \text{s}\)</div></div>
+<div class="q"><b class="n">17–18</b><h3>Questions ouvertes</h3>
+<p><b>Étonnement</b> : 0 → 270 km/h en 2 s sur 75 m, 3,75 G subis par l'équipage, un effort de catapulte ~10 fois la poussée des moteurs et ~3,7 fois le poids de l'avion. Vitesse air en F : 75 + 7,7 = 82,7 m/s ≈ 298 km/h, bien au-dessus du décrochage.</p>
+<p><b>Critique</b> : effort de catapulte réellement non constant (pic puis décroissance de la pression vapeur) ; traînée et portance négligées (croissent en V²) ; frottement de roulage négligé ; mouvements du navire (tangage, roulis) ; masse réelle variable selon carburant. <b>Modèle amélioré</b> : \(M\dot v=F_{cat}(x)+F_{mot}-\tfrac12\rho SC_x(v+V_{vent})^2-\mu(Mg-F_{portance})\), à intégrer numériquement.</p></div>
+</div></section>
+
+<!-- ============ 8.2.3 ============ -->
+<section class="ex band" id="e823"><div class="wrap">
+<h2>8.2.3 Pierre qui roule</h2>
+<p class="tag">TRD + TMC au centre C + roulement sans glissement. Repère : x vers le bas de la pente, y perpendiculaire au plan vers l'intérieur (vers le bas), z entrant.</p>
+<div class="poly"><figure><img src="img/p823a.jpg" alt="Les trois solides, p. 38" loading="lazy"><figcaption>Les trois solides, p. 38</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 360">
+<path d="M80 60 L620 330 L80 330z" class="gr"/><line x1="80" y1="60" x2="620" y2="330" class="k"/>
+<text x="62" y="58" class="t">A</text><text x="624" y="326" class="t">B</text><text x="560" y="322" class="t">α = 30°</text><path d="M560 330 a60 60 0 0 0 -6 -27" class="k"/>
+<line x1="80" y1="60" x2="200" y2="120" class="k" marker-end="url(#ai)"/><text x="196" y="110" class="t">x</text>
+<line x1="80" y1="60" x2="44" y2="132" class="k" marker-end="url(#ai)"/><text x="30" y="136" class="t">y</text><text x="90" y="46" class="t">z ⊗</text>
+<circle cx="300" cy="111" r="56" class="bx"/><circle cx="300" cy="111" r="3" fill="currentColor"/><text x="282" y="104" class="t">C</text>
+<circle cx="325" cy="161" r="3" fill="currentColor"/><text x="300" y="186" class="t">D</text>
+<line x1="300" y1="111" x2="325" y2="161" class="d"/>
+<line x1="300" y1="111" x2="300" y2="231" class="o" marker-end="url(#ao)"/><text x="306" y="236" class="to">P = Mg</text>
+<line x1="325" y1="161" x2="289" y2="89" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="236" y="80" class="ts">N</text>
+<line x1="325" y1="161" x2="263" y2="130" class="o" marker-end="url(#ag)" style="stroke:var(--grn)"/><text x="236" y="150" style="fill:var(--grn);font-size:15px;font-weight:600">f</text>
+<path d="M300 40 a72 72 0 0 1 66 46" class="k" marker-end="url(#ai)"/><text x="350" y="46" class="t">ω &gt; 0</text>
+<line x1="380" y1="150" x2="440" y2="180" class="s" marker-end="url(#as)"/><text x="420" y="166" class="ts">v_cx</text>
+</svg><figcaption>P en C (vertical), N et f en D (contact). f remonte la pente : c'est elle qui fait tourner le solide.</figcaption></figure>
+
+<div class="q"><b class="n">1</b><h3>Efforts et coordonnées du poids</h3><figure class="ovf"><div class="ov"><img src="img/p823b.jpg" alt="Réponse q. 1 tracée sur la figure du poly : P en C (vertical), N et f en D."><svg viewBox="0 0 675 536"><line x1="205" y1="220" x2="205" y2="335" stroke="#d9480f" marker-end="url(#mr)"/><text x="212" y="318" fill="#d9480f">P (Mg sinα ; Mg cosα ; 0)</text><line x1="173" y1="267" x2="220" y2="186" stroke="#1864ab" marker-end="url(#mb)"/><text x="95" y="135" fill="#1864ab">N (0 ; −N ; 0)</text><line x1="173" y1="267" x2="121" y2="237" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="20" y="200" fill="#2b8a3e">f (−f ; 0 ; 0)</text><circle cx="205" cy="220" r="5" fill="#d9480f"/><circle cx="173" cy="267" r="5" fill="#1864ab"/></svg></div><figcaption>Réponse q. 1 tracée sur la figure du poly : P en C (vertical), N et f en D.</figcaption></figure>
+<p>Le poids est vertical vers le bas. Projeté sur le repère incliné : sur \(\vec x\) (vers le bas de la pente) \(Mg\sin\alpha\), sur \(\vec y\) (vers le plan) \(Mg\cos\alpha\).</p>
+<div class="res">\(\vec P\,(Mg\sin\alpha\ ;\ Mg\cos\alpha\ ;\ 0)\quad\vec N\,(0\ ;-N\ ;0)\ \text{en D}\quad\vec f\,(-f\ ;0\ ;0)\ \text{en D}\)</div></div>
+<div class="q"><b class="n">2</b><h3>Puissance des efforts</h3>
+<p>\(\mathcal P_{\vec P}=\vec P\cdot\vec V_C=Mg\sin\alpha\,v_{cx}\). Pour N et f, appliquées en D : \(\vec V_{D\in S/0}=\vec 0\) (roulement sans glissement), donc puissance nulle.</p>
+<div class="res">\(\mathcal P=Mg\sin\alpha\,v_{cx}\) (N et f ne travaillent pas)</div></div>
+<div class="q"><b class="n">3</b><h3>Moments au point C</h3>
+<p>\(\vec{CD}=R\,\vec y\) (D est « sous » C, côté +y).</p>
+\[\vec M_C(\vec P)=\vec{CC}\wedge\vec P=\vec0\qquad\vec M_C(\vec N)=R\vec y\wedge(-N\vec y)=\vec 0\]
+\[\vec M_C(\vec f)=R\vec y\wedge(-f\vec x)=-Rf(\vec y\wedge\vec x)=-Rf(-\vec z)\]
+<div class="res">\(\vec M_C(\vec P)=\vec M_C(\vec N)=\vec 0\qquad\vec M_C(\vec f)=Rf\,\vec z\)</div></div>
+<div class="q"><b class="n">4</b><h3>Roulement sans glissement</h3>
+\[\vec V_{D}=\vec V_C+\vec{DC}\wedge\vec\Omega=v_{cx}\vec x+(-R\vec y)\wedge\omega\vec z=v_{cx}\vec x-R\omega\vec x=\vec 0\]
+<div class="res">\(v_{cx}=R\omega\quad\Rightarrow\quad a_{cx}=R\dot\omega\)</div></div>
+<div class="q"><b class="n">5</b><h3>Accélération angulaire</h3>
+<p><b>TMC en C</b> (C = centre d'inertie) : \(I\dot\omega=Rf\Rightarrow f=\dfrac{kMR^2\dot\omega}{R}=kMR\dot\omega\).</p>
+<p><b>TRD sur x</b> : \(Ma_{cx}=Mg\sin\alpha-f\). Avec \(a_{cx}=R\dot\omega\) :</p>
+\[MR\dot\omega=Mg\sin\alpha-kMR\dot\omega\iff\dot\omega=\frac{g\sin\alpha}{(1+k)R}\]
+<div class="res">\(\dot\omega=\dfrac{g\sin\alpha}{(1+k)R}\) : sphère \(\dfrac{5g\sin\alpha}{7R}\), cylindre \(\dfrac{2g\sin\alpha}{3R}\), tube \(\dfrac{g\sin\alpha}{2R}\)</div></div>
+<div class="q"><b class="n">6</b><h3>Accélération et vitesse</h3>
+<div class="res">\(a_{cx}=R\dot\omega=\dfrac{g\sin\alpha}{1+k}\qquad v_{cx}(t)=a_{cx}\,t\) (départ sans vitesse)</div>
+<p class="note">Résultat indépendant de M et R : seule compte la répartition de la masse (k). Aristote avait tort !</p></div>
+<div class="q"><b class="n">7–9</b><h3>Position, temps de parcours, vitesse en B</h3>
+<p>\(x_C(t)=\tfrac12a_{cx}t^2\) ; \(t_{AB}=\sqrt{2AB/a_{cx}}\) ; \(v_B=a_{cx}t_{AB}=\sqrt{2a_{cx}AB}\). Avec g sin α = 10 × 0,5 = 5 m/s², R = 0,5 m :</p>
+<div class="scroll"><table><thead><tr><th></th><th>Sphère (k = 2/5)</th><th>Cylindre (1/2)</th><th>Tube (1)</th></tr></thead><tbody>
+<tr><td>ω̇ (rad/s²)</td><td>7,14</td><td>6,67</td><td>5,00</td></tr>
+<tr><td>a_cx (m/s²)</td><td>3,57</td><td>3,33</td><td>2,50</td></tr>
+<tr><td>x_C(t) (m)</td><td>1,79 t²</td><td>1,67 t²</td><td>1,25 t²</td></tr>
+<tr><td>t_AB (s)</td><td>1,67</td><td>1,73</td><td>2,00</td></tr>
+<tr><td>v_B (m/s)</td><td>5,98</td><td>5,77</td><td>5,00</td></tr>
+</tbody></table></div></div>
+<div class="q"><b class="n">10</b><h3>Vainqueur</h3>
+<div class="res">Spielberg (sphère) gagne, devant Aristote (cylindre), puis Galilée (tube).</div>
+<p>Plus la masse est loin de l'axe (k grand), plus une part de l'énergie part en rotation au lieu de la translation.</p></div>
+</div></section>
+
+<!-- ============ 8.2.4 ============ -->
+<section class="ex band prio" id="e824"><div class="wrap">
+<h2>8.2.4 La masse en rotation autour d'un axe fixe</h2>
+<p class="tag">TQM avec dérivation d'un vecteur tournant, puis TMC au point P.</p>
+<div class="poly"><figure class="ovf"><div class="ov"><img src="img/p824.jpg" alt="Figure du poly p. 41 avec les actions : poids en G, résultante ΣF = m₁·a_G dirigée vers P (centripète), q selon Y₁, R₀→₁ = −m₁rα̇² X₁ + m₁g Z₀ en P."><svg viewBox="0 0 555 521"><line x1="455" y1="313" x2="455" y2="410" stroke="#d9480f" marker-end="url(#mr)"/><text x="360" y="435" fill="#d9480f">P (0 ; 0 ; −m₁g)</text><line x1="455" y1="313" x2="378" y2="268" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="240" y="305" fill="#2b8a3e">ΣF = −m₁rα̇² X₁</text><line x1="455" y1="313" x2="535" y2="277" stroke="#1864ab" marker-end="url(#mb)"/><text x="395" y="250" fill="#1864ab">q = m₁rα̇ Y₁</text><line x1="162" y1="143" x2="95" y2="104" stroke="#1864ab" marker-end="url(#mb)"/><text x="40" y="95" fill="#1864ab">R₀→₁</text><circle cx="455" cy="313" r="5" fill="#d9480f"/><circle cx="162" cy="143" r="5" fill="#1864ab"/></svg></div><figcaption>Figure du poly p. 41 avec les actions : poids en G, résultante ΣF = m₁·a_G dirigée vers P (centripète), q selon Y₁, R₀→₁ = −m₁rα̇² X₁ + m₁g Z₀ en P.</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 300">
+<text x="20" y="24" class="t">Vue de dessus (z₀ = z₁ vers vous)</text>
+<circle cx="230" cy="160" r="150" class="d"/>
+<line x1="230" y1="160" x2="440" y2="160" class="k" marker-end="url(#ai)"/><text x="436" y="182" class="t">X₀</text>
+<line x1="230" y1="160" x2="230" y2="20" class="k" marker-end="url(#ai)"/><text x="238" y="30" class="t">Y₀</text>
+<line x1="230" y1="160" x2="350" y2="80" class="k" stroke-width="3"/><line x1="350" y1="80" x2="420" y2="33" class="s" marker-end="url(#as)"/><text x="410" y="30" class="ts">X₁</text>
+<line x1="230" y1="160" x2="170" y2="70" class="s" marker-end="url(#as)"/><text x="150" y="66" class="ts">Y₁</text>
+<circle cx="230" cy="160" r="6" class="bx"/><text x="206" y="182" class="t">P (pivot)</text>
+<circle cx="350" cy="80" r="11" class="bx"/><text x="354" y="112" class="t">G (m₁)</text><text x="280" y="108" class="t">r</text>
+<path d="M300 160 a70 70 0 0 0 -11 -38" class="k"/><text x="306" y="146" class="t">α</text>
+<line x1="350" y1="80" x2="300" y2="5" class="o" marker-end="url(#ao)"/><text x="248" y="14" class="to">q = m₁rα̇ Y₁</text>
+<line x1="350" y1="80" x2="292" y2="119" class="o" marker-end="url(#ag)" style="stroke:var(--grn)"/><text x="470" y="200" style="fill:var(--grn);font-size:15px;font-weight:600">R₀→₁ côté X₁ : −m₁rα̇² X₁</text>
+<text x="470" y="230" class="t">(tire G vers l'axe : force centripète)</text><text x="470" y="260" class="t">+ m₁g Z₀ (compense le poids)</text>
+</svg><figcaption>La tige tourne à α̇ ; G décrit un cercle de rayon r.</figcaption></figure>
+<div class="q"><b class="n">1</b><h3>Quantité de mouvement</h3>
+\[\vec V_{G\in1/0}=\vec V_{P\in1/0}+\vec{GP}\wedge\vec\Omega_{1/0}=\vec0+(-r\vec X_1)\wedge\dot\alpha\vec Z_1=r\dot\alpha\,\vec Y_1\]
+<p>(car \(\vec X_1\wedge\vec Z_1=-\vec Y_1\)). Autre méthode : \(\left[\frac{d\,r\vec X_1}{dt}\right]_{R_0}=r\,\vec\Omega\wedge\vec X_1=r\dot\alpha\vec Y_1\).</p>
+<div class="res">\(\vec q_{1/0}=m_1r\,\omega_{1/0}\,\vec Y_1\)</div></div>
+<div class="q"><b class="n">2</b><h3>Bilan des actions mécaniques sur (1)</h3>
+<p>• Poids en G : \(\vec P=-m_1g\,\vec Z_0\).<br>• Liaison pivot d'axe \((P,\vec Z_1)\) en P : \(\{\mathcal T_{0\to1}\}=\{\vec R_{0\to1}\ ;\ \vec M_{P,0\to1}\}_P\) avec \(\vec M_{P,0\to1}\cdot\vec Z_1=0\) (liaison parfaite).</p></div>
+<div class="q"><b class="n">3</b><h3>Théorème de la quantité de mouvement</h3>
+<p>α̇ constant, m₁ et r constants : seul \(\vec Y_1\) varie. \(\left[\frac{d\vec Y_1}{dt}\right]_{R_0}=\dot\alpha\vec Z_1\wedge\vec Y_1=-\dot\alpha\vec X_1\).</p>
+\[\left[\frac{d\vec q_{1/0}}{dt}\right]_{R_0}=\vec P+\vec R_{0\to1}\iff-m_1r\dot\alpha^2\vec X_1=-m_1g\vec Z_0+\vec R_{0\to1}\]</div>
+<div class="q"><b class="n">4</b><h3>Effort du pivot à 100 tr/min</h3>
+<div class="res">\(\vec R_{0\to1}=-m_1r\omega^2\,\vec X_1+m_1g\,\vec Z_0\)</div>
+<p>m₁ = 1 kg, r = 1 m, ω = 100 × 2π/60 = 10,47 rad/s → ω² = 109,7 ; g = 9,81 :</p>
+<div class="res">\(\vec R_{0\to1}\approx-109{,}7\,\vec X_1+9{,}81\,\vec Z_0\ \text{(N)}\qquad\|\vec R\|=\sqrt{109{,}7^2+9{,}81^2}\approx110\ \text{N}\)</div></div>
+<div class="q"><b class="n">5</b><h3>À 200 tr/min</h3><p>ω = 20,94 rad/s → ω² = 438,6. Doubler la vitesse multiplie l'effort centripète par 4.</p>
+<div class="res">\(\vec R_{0\to1}\approx-438{,}6\,\vec X_1+9{,}81\,\vec Z_0\qquad\|\vec R\|\approx439\ \text{N}\)</div></div>
+<div class="q"><b class="n">6</b><h3>Accélération angulaire</h3>
+\[\omega(t)=\ddot\alpha t\Rightarrow\ddot\alpha=\frac{\omega_{final}}{t}=\frac{10{,}47}{30}\]
+<div class="res">\(\ddot\alpha\approx0{,}349\ \text{rad/s}^2\) (rad·s⁻²)</div></div>
+<div class="q"><b class="n">7</b><h3>Moment cinétique en P</h3>
+\[\vec L_{P\,1/0}=\vec{PG}\wedge\vec q_{1/0}=r\vec X_1\wedge m_1r\dot\alpha\vec Y_1=m_1r^2\dot\alpha\,\vec Z_1\]
+<div class="res">\(\vec L_{P\,1/0}=m_1r^2\ddot\alpha\,t\ \vec Z_1\)</div>
+<p><b>Choix de P</b> : point fixe de l'axe, et le moment de la liaison pivot en P n'a pas de composante sur \(\vec Z_1\) (la résultante passe par P) : l'inconnue de liaison disparaît de l'équation sur \(\vec Z\).</p></div>
+<div class="q"><b class="n">8</b><h3>Couple moteur</h3>
+<p>TMC en P (fixe) : \(\left[\frac{d\vec L_P}{dt}\right]_{R_0}=\vec C_m+\vec M_P(\vec P)+\vec M_{P,0\to1}\). Sur \(\vec Z_1\) : \(\vec M_P(\vec P)=r\vec X_1\wedge(-m_1g\vec Z_1)=m_1gr\,\vec Y_1\) n'a pas de composante z, la liaison non plus.</p>
+\[m_1r^2\ddot\alpha=C_m\]
+<div class="res">\(\vec C_m=m_1r^2\ddot\alpha\,\vec Z_1\approx0{,}349\ \text{N·m}\ \vec Z_1\)</div></div>
+</div></section>
+
+<!-- ============ 8.2.5 ============ -->
+<section class="ex band" id="e825"><div class="wrap">
+<h2>8.2.5 L'aube de turbine</h2>
+<p class="tag">Même modèle que 8.2.4 (point matériel en rotation uniforme) avec des valeurs réelles : effort centrifuge énorme.</p>
+<div class="poly"><figure class="ovf"><div class="ov"><img src="img/p825.jpg" alt="Figure du poly p. 42 avec F_c en G₁ (dirigée vers l'axe) et la vitesse selon Y₁ (poids négligé)."><svg viewBox="0 0 735 630"><line x1="640" y1="380" x2="560" y2="332" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="420" y="300" fill="#2b8a3e">F_c = −m₁rω² X₁</text><line x1="640" y1="380" x2="700" y2="280" stroke="#1864ab" marker-end="url(#mb)"/><text x="650" y="262" fill="#1864ab">V = rω Y₁</text><circle cx="640" cy="380" r="5" fill="#d9480f"/></svg></div><figcaption>Figure du poly p. 42 avec F_c en G₁ (dirigée vers l'axe) et la vitesse selon Y₁ (poids négligé).</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 260">
+<circle cx="220" cy="130" r="110" class="d"/>
+<line x1="220" y1="130" x2="300" y2="130" class="k" marker-end="url(#ai)"/><text x="294" y="150" class="t">x₀</text>
+<line x1="220" y1="130" x2="300" y2="68" class="s" marker-end="url(#as)"/><line x1="220" y1="130" x2="158" y2="50" class="s" marker-end="url(#as)"/><text x="140" y="46" class="ts">Y₁</text>
+<circle cx="220" cy="130" r="6" class="bx"/><text x="196" y="156" class="t">B (axe z)</text>
+<rect x="300" y="40" width="60" height="26" rx="10" transform="rotate(-38 330 53)" class="bx"/><circle cx="314" cy="62" r="3" fill="currentColor"/><text x="324" y="92" class="t">G₁</text><text x="350" y="40" class="ts">X₁</text>
+<line x1="314" y1="62" x2="374" y2="140" class="o" marker-end="url(#ao)"/><text x="366" y="160" class="to">V = rω Y₁</text>
+<line x1="314" y1="62" x2="262" y2="103" class="o" marker-end="url(#ag)" style="stroke:var(--grn)"/>
+<text x="430" y="90" style="fill:var(--grn);font-size:15px;font-weight:600">F_c = −m₁rω² X₁</text><text x="430" y="118" class="t">ω = 3000 rad/s, r = 0,2 m, m₁ = 66 g</text><text x="430" y="146" class="t">‖F_c‖ ≈ 118,8 kN ≈ 12,1 tf</text>
+</svg><figcaption>Le pied d'aube doit retenir l'aube avec une force équivalente au poids de 12 tonnes.</figcaption></figure>
+<div class="q"><b class="n">1</b><h3>Vitesse de G₁</h3>
+\[\vec V_{G_1\in1/0}=\vec V_{B\in1/0}+\vec{G_1B}\wedge\vec\Omega_{1/0}=\vec 0+(-r\vec X_1)\wedge(\omega\vec Z_1)=-r\omega(-\vec Y_1)\]
+<div class="res">\(\vec V_{G_1\in1/0}=r\,\omega_{1/0}\,\vec Y_1\)</div></div>
+<div class="q"><b class="n">2</b><h3>Quantité de mouvement</h3><div class="res">\(\vec q_{1/0}=m_1r\,\omega_{1/0}\,\vec Y_1\)</div></div>
+<div class="q"><b class="n">3</b><h3>Dérivée dans R₀</h3>
+<p>m₁, r, ω constants : \(\left[\frac{d\vec q}{dt}\right]_{R_0}=m_1r\omega\left[\frac{d\vec Y_1}{dt}\right]_{R_0}\), et par la formule de Bour \(\left[\frac{d\vec u}{dt}\right]_{R_0}=\left[\frac{d\vec u}{dt}\right]_{R_1}+\vec\Omega_{1/0}\wedge\vec u\) : \(\left[\frac{d\vec Y_1}{dt}\right]_{R_0}=\vec 0+\omega\vec Z_1\wedge\vec Y_1=-\omega\vec X_1\).</p>
+<div class="res">\(\left[\dfrac{d\vec q_{1/0}}{dt}\right]_{R_0}=-m_1r\,\omega_{1/0}^2\,\vec X_1\)</div></div>
+<div class="q"><b class="n">4</b><h3>PFD (résultante)</h3><p>Poids négligé, seule action : \(\vec F_c\).</p><div class="res">\(\left[\dfrac{d\vec q_{1/0}}{dt}\right]_{R_0}=\vec F_c\)</div></div>
+<div class="q"><b class="n">5</b><h3>Expression de F_c</h3><div class="res">\(\vec F_c=-m_1r\,\omega_{1/0}^2\,\vec X_1\) (dirigée vers l'axe)</div></div>
+<div class="q"><b class="n">6</b><h3>Application numérique (unités SI !)</h3>
+\[\|\vec F_c\|=0{,}066\times0{,}2\times3000^2=118\,800\ \text{N}\]
+<p>1 tonne-force = poids d'une tonne = 1000 × 9,81 = 9810 N :</p>
+<div class="res">\(\|\vec F_c\|\approx118{,}8\ \text{kN}\approx12{,}1\ \text{tf}\)</div>
+<p class="note">Avec g = 10 on trouverait 11,9 tf ; la tonne-force se définit avec g = 9,81.</p></div>
+</div></section>
+
+<!-- ============ 8.2.6 ============ -->
+<section class="ex band prio" id="e826"><div class="wrap">
+<h2>8.2.6 Déséquilibrage d'une roue turbine TPL-67C</h2>
+<p class="tag">Centre de gravité, Huygens/Koenig, puis l'effet d'un balourd de 6 g.</p>
+<div class="poly"><figure><img src="img/p826a.jpg" alt="Roue TPL-67C, p. 44" loading="lazy"><figcaption>Roue TPL-67C, p. 44</figcaption></figure><figure><img src="img/p826b.jpg" alt="Modélisation, p. 44" loading="lazy"><figcaption>Modélisation, p. 44</figcaption></figure><figure><img src="img/p826c.jpg" alt="Roue dans son contexte, p. 45" loading="lazy"><figcaption>Roue dans son contexte, p. 45</figcaption></figure><figure><img src="img/p826d.jpg" alt="Rotation plane, p. 46" loading="lazy"><figcaption>Rotation plane, p. 46</figcaption></figure><figure><img src="img/p826e.jpg" alt="Résultat d'un déséquilibre, p. 47" loading="lazy"><figcaption>Résultat d'un déséquilibre, p. 47</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 330" id="wheel"></svg><figcaption>46 aubes sur un cercle R_d = 0,2 m. L'aube 24 (opposée à l'aube 1) perd sa suie : G se décale vers l'aube 1, sur +x₁.</figcaption></figure>
+<div class="data">m_a = 66 g ; m_s = 6 g ; m_D = 6 kg (disque ∅200) ; m_RT = 12 kg (arbre ∅60) ; R_d = 0,2 m ; α̇ = 3000 rad/s ; g = 9,81 m/s².</div>
+<div class="q"><b class="n">1</b><h3>Angle entre deux aubes</h3><div class="res">\(\beta_a=\dfrac{360°}{46}\approx7{,}826°\ (0{,}1366\ \text{rad})\)</div></div>
+<div class="q"><b class="n">2</b><h3>Centre de gravité des paires et des aubes</h3>
+<p>L'aube j est à l'angle \(\theta_j=(j-1)\beta_a\) ; l'aube j+23 est à \(\theta_j+23\beta_a=\theta_j+180°\) : diamétralement opposée. Avec deux masses égales :</p>
+\[\vec{BG_j}=\frac{m_a\,R_d(\cos\theta_j\vec x_1+\sin\theta_j\vec y_1)+m_a\,R_d(-\cos\theta_j\vec x_1-\sin\theta_j\vec y_1)}{2m_a}=\vec 0\]
+<div class="res">\(\vec{BG_j}=\vec 0\ \ \forall j\quad\Rightarrow\quad\vec{BG_a}=\vec 0\)</div></div>
+<div class="q"><b class="n">3</b><h3>Centre de gravité de l'ensemble</h3><p>Disque, arbre et aubes ont tous leur centre de gravité en B :</p><div class="res">\(\vec{BG_{D+A}}=\vec 0\)</div></div>
+<div class="q"><b class="n">4</b><h3>Taux de rotation</h3><div class="res">\(\vec\Omega_{1/0}=\dot\alpha\,\vec z_0\)</div></div>
+<div class="q"><b class="n">5</b><h3>Changement de base</h3><div class="res">\(\vec x_1=\cos\alpha\,\vec x_0+\sin\alpha\,\vec y_0\qquad\vec y_1=-\sin\alpha\,\vec x_0+\cos\alpha\,\vec y_0\)</div></div>
+<div class="q"><b class="n">6</b><h3>Moment d'inertie I_G1z</h3>
+<p>Cylindres pleins \(\tfrac12mR^2\) ; aubes = points à R_d (\(mR_d^2\)) :</p>
+\[I_{G_1z}=\tfrac12m_D(0{,}1)^2+\tfrac12m_{RT}(0{,}03)^2+46\,m_aR_d^2=0{,}030+0{,}0054+0{,}1214\]
+<div class="res">\(I_{G_1z}\approx0{,}157\ \text{kg·m}^2\)</div>
+<p class="note">La page 49 du poly donne 0,173 : erreur corrigée dans le document de réponses (0,157).</p></div>
+<div class="q"><b class="n">7</b><h3>Énergie cinétique (Koenig)</h3>
+\[E_C=\tfrac12M\,V_{G}^2+\tfrac12I_{G_1z}\dot\alpha^2,\quad V_G=0\ (\text{G sur l'axe})\]
+<div class="res">\(E_C=\tfrac12\times0{,}157\times3000^2\approx706\ \text{kJ}\)</div></div>
+<div class="q"><b class="n">8</b><h3>Quantité de mouvement et réaction du pivot</h3>
+<p>Masse totale \(M=46\times0{,}066+6+12=21{,}04\) kg. \(\vec q_{1/0}=M\vec V_G=\vec 0\). TQM : \(\vec 0=\vec R_{0\to1}-Mg\vec y_0\).</p>
+<div class="res">\(\vec q_{1/0}=\vec 0\qquad\vec R_{0\to1}=Mg\,\vec y_0\approx206\,\vec y_0\ \text{(N)}\)</div>
+<p>Roue équilibrée : le pivot ne porte que le poids.</p></div>
+<div class="q"><b class="n">9</b><h3>Paires j ≠ 1 inchangées</h3><p>Pour j ≠ 1, les deux aubes j et j+23 ont la même masse \(m_a+m_s\) et restent diamétralement opposées : le calcul de la q. 2 s'applique, \(\vec{BG_j}=\vec 0\).</p></div>
+<div class="q"><b class="n">10</b><h3>G₁ de la paire (1 ; 24)</h3>
+<p>Aube 1 en \((R_d\,;0)\) avec 72 g ; aube 24 en \((-R_d\,;0)\) avec 66 g :</p>
+\[x_{G_1}=\frac{0{,}072\,R_d-0{,}066\,R_d}{0{,}138}=\frac{0{,}006\times0{,}2}{0{,}138}\]
+<div class="res">\(x_{G_1}\approx8{,}70\cdot10^{-3}\ \text{m}\ ;\ y_{G_1}=0\)</div></div>
+<div class="q"><b class="n">11</b><h3>Nouveau G_a des aubes</h3>
+<p>Les 22 autres paires (masse 0,144 kg chacune) sont en B. Masse des aubes : \(45\times0{,}072+0{,}066=3{,}306\) kg.</p>
+\[x_{G_a}=\frac{0{,}138\times8{,}70\cdot10^{-3}+22\times0{,}144\times0}{3{,}306}=\frac{1{,}2\cdot10^{-3}}{3{,}306}\]
+<div class="res">\(x_{G_a}\approx3{,}63\cdot10^{-4}\ \text{m}\ ;\ y_{G_a}=0\)</div></div>
+<div class="q"><b class="n">12</b><h3>Nouveau G_D+A</h3>
+<p>Masse totale \(M'=3{,}306+18=21{,}306\) kg ; disque + arbre en B :</p>
+<div class="res">\(x_{G_{D+A}}=\dfrac{1{,}2\cdot10^{-3}}{21{,}306}\approx5{,}632\cdot10^{-5}\ \text{m}\ ;\ y=0\)</div>
+<p class="note">Astuce : le moment statique total vaut toujours \(m_s R_d=0{,}006\times0{,}2=1{,}2\cdot10^{-3}\) kg·m (le « balourd »).</p></div>
+<div class="q"><b class="n">13</b><h3>Vitesse de G et quantité de mouvement</h3>
+\[\vec V_{G\in1/0}=\vec\Omega\wedge\vec{BG}=\dot\alpha\vec z_1\wedge x_G\vec x_1=x_G\dot\alpha\,\vec y_1\]
+<div class="res">\(\vec V_G\approx0{,}169\,\vec y_1\ \text{m/s}\qquad\vec q_{1/0}=M'\vec V_G\approx3{,}60\,\vec y_1\ \text{kg·m/s}\)</div></div>
+<div class="q"><b class="n">14</b><h3>Accélération de G</h3>
+<p>\(\vec a_G=\left[\frac{d\vec V_G}{dt}\right]_{R_0}=x_G\dot\alpha\,(\dot\alpha\vec z_1\wedge\vec y_1)=-x_G\dot\alpha^2\vec x_1\)</p>
+<div class="res">\(\vec a_G=-5{,}632\cdot10^{-5}\times3000^2\,\vec x_1\approx-507\,\vec x_1\ \text{m/s}^2\)</div></div>
+<div class="q"><b class="n">15</b><h3>Réaction du pivot</h3>
+\[M'\vec a_G=\vec R_{0\to1}-M'g\,\vec y_0\iff\vec R_{0\to1}=-M'x_G\dot\alpha^2\,\vec x_1+M'g\,\vec y_0\]
+<p>Or \(M'x_G=m_sR_d=1{,}2\cdot10^{-3}\) kg·m → \(1{,}2\cdot10^{-3}\times9\cdot10^6=10\,800\) N.</p>
+<div class="res">\(\vec R_{0\to1}\approx-10\,800\,\vec x_1+209\,\vec y_0\ \text{(N)}\)</div>
+<p class="note">La page 49 donne −108 000 : erreur d'un facteur 10, la bonne valeur est 10 800 N (≈ 1,1 tf).</p></div>
+<div class="q"><b class="n">16</b><h3>Dans R₀</h3><p>On remplace \(\vec x_1=\cos\alpha\,\vec x_0+\sin\alpha\,\vec y_0\), avec \(\alpha=\dot\alpha t\) :</p>
+<div class="res">\(\vec R_{0\to1}=-10\,800\cos\alpha\,\vec x_0+(209-10\,800\sin\alpha)\,\vec y_0\)</div></div>
+<div class="q"><b class="n">17</b><h3>Fréquence de la sollicitation</h3><p>La composante sur \(\vec x_0\) repasse par son maximum à chaque tour :</p>
+<div class="res">\(f=\dfrac{\dot\alpha}{2\pi}=\dfrac{3000}{2\pi}\approx477\ \text{Hz}\)</div></div>
+<div class="q"><b class="n">18</b><h3>Les photos</h3><p>Pas étonnant : 6 g de suie créent un effort tournant de ~10,8 kN (≈ 52 fois le poids de la roue), alterné 477 fois par seconde. Vibrations, fatigue des paliers et de l'arbre, contact aube/carter : destruction de la roue. D'où l'importance du lavage régulier des turbocompresseurs.</p></div>
+</div></section>
+
+<!-- ============ 8.2.7 ============ -->
+<section class="ex band prio" id="e827"><div class="wrap">
+<h2>8.2.7 La bascule catastrophique de la grue portuaire</h2>
+<p class="tag">PFD sur la charge, puis TMC de la grue au point B (pivot de basculement).</p>
+<div class="poly"><figure><img src="img/p827a.jpg" alt="Mise en situation, p. 50" loading="lazy"><figcaption>Mise en situation, p. 50</figcaption></figure><figure><img src="img/p827b.jpg" alt="Paramétrage, p. 50" loading="lazy"><figcaption>Paramétrage, p. 50</figcaption></figure><figure><img src="img/p827c.jpg" alt="Abaque Terex A600, p. 54" loading="lazy"><figcaption>Abaque Terex A600, p. 54</figcaption></figure></div>
+<figure class="fig"><svg viewBox="0 0 700 340">
+<line x1="40" y1="290" x2="680" y2="290" class="k" marker-end="url(#ai)"/><text x="668" y="310" class="t">x</text>
+<line x1="70" y1="300" x2="70" y2="20" class="k" marker-end="url(#ai)"/><text x="78" y="28" class="t">y</text>
+<rect x="60" y="210" width="200" height="50" rx="6" class="bx"/><rect x="150" y="170" width="70" height="40" class="bx"/>
+<circle cx="70" cy="272" r="18" class="bx"/><circle cx="220" cy="272" r="18" class="bx"/>
+<line x1="90" y1="205" x2="560" y2="40" stroke="currentColor" stroke-width="7"/><line x1="560" y1="40" x2="560" y2="110" class="k"/>
+<text x="62" y="310" class="t">A</text><text x="212" y="310" class="t">B</text>
+<circle cx="130" cy="235" r="4" fill="currentColor"/><text x="138" y="232" class="t">G₁</text>
+<circle cx="560" cy="112" r="4" fill="currentColor"/><text x="568" y="110" class="t">P</text>
+<rect x="520" y="140" width="80" height="50" class="bx"/><circle cx="560" cy="170" r="3" fill="currentColor"/><text x="568" y="175" class="t">G₂</text>
+<line x1="130" y1="235" x2="130" y2="300" class="o" marker-end="url(#ao)"/><text x="138" y="300" class="to">P₁</text>
+<line x1="70" y1="290" x2="70" y2="246" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="18" y="240" class="ts">F_A</text>
+<line x1="220" y1="290" x2="220" y2="236" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="226" y="244" class="ts">F_B</text>
+<line x1="556" y1="112" x2="556" y2="138" class="o" marker-end="url(#ao)"/><text x="548" y="132" class="to" text-anchor="end">F₂→₁ = −Y_P y (sur la grue)</text><line x1="566" y1="112" x2="566" y2="64" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="574" y="78" class="ts">F₁→₂ = Y_P y</text><line x1="560" y1="170" x2="560" y2="262" class="o" marker-end="url(#ao)"/><text x="568" y="258" class="to">P₂ = −m₂g y</text>
+<line x1="70" y1="322" x2="130" y2="322" class="k"/><text x="94" y="336" class="t">a</text>
+<line x1="130" y1="330" x2="220" y2="330" class="d"/><text x="170" y="326" class="t">b</text>
+<line x1="130" y1="58" x2="560" y2="58" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="300" y="52" class="t">c (de G₁ à P)</text>
+<line x1="620" y1="290" x2="620" y2="170" class="d"/><text x="626" y="240" class="t">y_G2</text>
+<path d="M260 280 a40 40 0 0 0 -8 -34" class="k" marker-end="url(#ai)"/><text x="262" y="262" class="t">ω₁₀ (+ trigo)</text>
+</svg><figcaption>Coordonnées dans R(A) : B(a+b ; 0), G₁(a ; d), P(a+c ; y_G2+e). Si la grue bascule, elle pivote autour de B dans le sens horaire (ω̇₁₀ &lt; 0). Sur la charge, F₁→₂ (vers le haut) et P₂ (vers le bas) se compensent à l'arrêt : Y_P = m₂g. F₂→₁ = −F₁→₂ (actions réciproques) est la force que la charge exerce sur la grue.</figcaption></figure>
+<div class="q"><b class="n">1</b><h3>Forces sur la charge (2)</h3><figure class="ovf"><div class="ov"><img src="img/p827d.jpg" alt="Réponse q. 1 : forces sur la charge isolée."><svg viewBox="0 0 548 488"><line x1="233" y1="196" x2="233" y2="105" stroke="#1864ab" marker-end="url(#mb)"/><text x="245" y="120" fill="#1864ab">F₁→₂ (0 ; Y_P ; 0)</text><line x1="233" y1="283" x2="233" y2="395" stroke="#d9480f" marker-end="url(#mr)"/><text x="245" y="385" fill="#d9480f">P₂ (0 ; −m₂g ; 0)</text></svg></div><figcaption>Réponse q. 1 : forces sur la charge isolée.</figcaption></figure>
+<div class="res">\(\vec P_2\,(0\ ;-m_2g\ ;0)\) en G₂ ; \(\vec F_{1\to2}\,(0\ ;Y_P\ ;0)\) en P</div></div>
+<div class="q"><b class="n">2</b><h3>PFD sur la charge</h3>
+\[m_2\vec a_{G_2}=\vec P_2+\vec F_{1\to2}\ \xrightarrow{\ \vec y\ }\ m_2\ddot y_{G2}=Y_P-m_2g\]
+<div class="res">\(Y_P=m_2\,(g+\ddot y_{G2})\)</div>
+<p class="note">Au repos ou à vitesse constante, Y_P = m₂g. Si on <b>freine une charge qui descend</b>, ÿ > 0 et la grue « sent » plus que le poids.</p></div>
+<div class="q"><b class="n">3</b><h3>Forces sur la grue (1)</h3><figure class="ovf"><div class="ov"><img src="img/p827e.jpg" alt="Réponse q. 3 : forces sur la grue isolée (F₂→₁ = −F₁→₂, actions réciproques)."><svg viewBox="0 0 960 495"><line x1="172" y1="362" x2="172" y2="465" stroke="#d9480f" marker-end="url(#mr)"/><text x="182" y="478" fill="#d9480f">P₁ (0 ; −m₁g ; 0)</text><line x1="115" y1="423" x2="115" y2="320" stroke="#1864ab" marker-end="url(#mb)"/><text x="8" y="306" fill="#1864ab">F_A (0 ; Y_A ; 0)</text><line x1="287" y1="423" x2="287" y2="320" stroke="#1864ab" marker-end="url(#mb)"/><text x="297" y="318" fill="#1864ab">F_B (0 ; Y_B ; 0)</text><line x1="675" y1="195" x2="675" y2="300" stroke="#d9480f" marker-end="url(#mr)"/><text x="688" y="290" fill="#d9480f">F₂→₁ (0 ; −Y_P ; 0)</text></svg></div><figcaption>Réponse q. 3 : forces sur la grue isolée (F₂→₁ = −F₁→₂, actions réciproques).</figcaption></figure>
+<p>• Poids \(\vec P_1(0\,;-m_1g\,;0)\) en G₁ • Sol en A : \(\vec F_A(0\,;Y_A\,;0)\) • Sol en B : \(\vec F_B(0\,;Y_B\,;0)\) • Charge sur grue en P (actions réciproques) : \(\vec F_{2\to1}=-\vec F_{1\to2}=(0\,;-Y_P\,;0)\).</p></div>
+<div class="q"><b class="n">4</b><h3>Moments en B</h3>
+<p>\(\vec{BG_1}=(-b\,;d)\), \(\vec{BA}=(-(a+b)\,;0)\), \(\vec{BP}=(c-b\,;y_{G2}+e)\). Pour un vecteur \((X;Y)\wedge(0;F)\), la composante z vaut \(X\cdot F\) :</p>
+<div class="res">\(\vec M_B(\vec P_1)=bm_1g\,\vec z\quad\vec M_B(\vec F_B)=\vec 0\quad\vec M_B(\vec F_A)=-(a+b)Y_A\,\vec z\quad\vec M_B(\vec F_{2\to1})=-(c-b)Y_P\,\vec z\)</div></div>
+<div class="q"><b class="n">5</b><h3>TMC en B</h3><p>B est fixe et la grue (si elle bascule) tourne autour de B : \(\vec L_B=J_{Bz}\omega_{10}\vec z\).</p>
+<div class="res">\(J_{Bz}\,\dot\omega_{10}=b\,m_1g-(a+b)\,Y_A-(c-b)\,Y_P\)</div></div>
+<div class="q"><b class="n">6</b><h3>Limite de basculement (Y_A = 0)</h3>
+<div class="res">\(J_{Bz}\,\dot\omega_{10}=b\,m_1g-(c-b)\,m_2\,(g+\ddot y_{G2})\)</div></div>
+<div class="q"><b class="n">7</b><h3>Charge maximale en statique</h3>
+<p>Tout est nul : \(0=bm_1g-(c-b)m_2g\) :</p>
+\[m_{2\,max}=\frac{b\,m_1}{c-b}=\frac{2{,}07\times40{,}5}{13-2{,}07}\]
+<div class="res">\(m_{2\,max}\approx7{,}67\ \text{t}\) ; abaque (portée a + c = 14,7 m ≈ 15 m) : 6,6 t</div>
+<p>Le constructeur annonce moins que la limite théorique : <b>coefficient de sécurité</b> (~15 %) pour couvrir les effets dynamiques (freinage de la charge, vent, balancement) et les incertitudes.</p></div>
+<div class="q"><b class="n">8</b><h3>Condition de bascule à m₂ = 6,6 t</h3>
+<p>Bascule si \(\dot\omega_{10}<0\) :</p>
+\[bm_1g-(c-b)m_2(g+\ddot y_{G2})<0\iff\ddot y_{G2}>g\left(\frac{bm_1}{(c-b)m_2}-1\right)=10\left(\frac{7{,}67}{6{,}6}-1\right)\]
+<div class="res">\(\ddot y_{G2}>1{,}62\ \text{m/s}^2\)</div>
+<p class="note">Avec 7,3 t : \(10(7{,}67/7{,}3-1)=0{,}507\) m/s², la valeur de l'énoncé.</p></div>
+<div class="q"><b class="n">9</b><h3>Temps d'arrêt</h3>
+<figure class="fig"><svg viewBox="0 0 700 200">
+<line x1="60" y1="60" x2="680" y2="60" class="k" marker-end="url(#ai)"/><line x1="60" y1="190" x2="60" y2="15" class="k" marker-end="url(#ai)"/><text x="68" y="24" class="t">ẏ_G2 (m/s)</text><text x="664" y="50" class="t">t</text><text x="40" y="66" class="t">0</text>
+<path d="M60 160 L470 160 L610 60" class="o"/><text x="14" y="165" class="t">−0,5</text><line x1="60" y1="160" x2="70" y2="160" class="k"/>
+<line x1="470" y1="40" x2="610" y2="40" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="490" y="32" class="t">ΔT_A ≈ 0,99 s</text>
+<path d="M470 160 L610 60 L470 60z" fill="var(--acc)" opacity=".15"/><text x="490" y="100" class="to">|Δy| = aire</text><text x="560" y="140" class="ts">pente ÿ = +0,507</text>
+<text x="200" y="185" class="t">descente à 30 m/min</text>
+</svg></figure>
+<p>30 m/min = 0,5 m/s vers le bas : \(\dot y_{G2}=-0{,}5\) m/s. Décélération uniforme jusqu'à 0 :</p>
+<div class="res">\(\Delta T_A=\dfrac{0-(-0{,}5)}{\ddot y_{G2}}=\dfrac{0{,}5}{0{,}507}\approx0{,}99\ \text{s}\)</div></div>
+<div class="q"><b class="n">10</b><h3>Distance d'arrêt</h3><p>Aire du triangle sous la courbe :</p>
+<div class="res">\(|\Delta y_{G2}|=\tfrac12\times0{,}5\times0{,}986\approx0{,}25\ \text{m}\)</div>
+<p>Arrêter la charge en moins de 25 cm suffit à faire basculer la grue. Freiner doucement !</p></div>
+</div></section>
+
+<!-- ============ 8.2.8 ============ -->
+<section class="ex band" id="e828"><div class="wrap">
+<h2>8.2.8 Le cycliste et le chat</h2>
+<p class="tag">TRD + TMC en G pour un solide en translation, condition d'adhérence, puis cinématique du freinage.</p>
+<figure class="fig"><svg viewBox="0 0 700 330">
+<line x1="30" y1="280" x2="680" y2="280" class="k"/><text x="34" y="300" class="t">Sol (0)</text>
+<circle cx="200" cy="200" r="80" class="k"/><circle cx="460" cy="200" r="80" class="k"/>
+<path d="M200 200 L290 200 L250 130 L410 130 L290 200 M250 130 L230 110 M410 130 L410 100 L440 100 M410 130 L460 200" class="k" stroke-width="2.4"/>
+<circle cx="300" cy="110" r="5" fill="currentColor"/><text x="308" y="104" class="t">G</text>
+<text x="190" y="300" class="t">A</text><text x="456" y="300" class="t">B</text>
+<line x1="300" y1="110" x2="300" y2="190" class="o" marker-end="url(#ao)"/><text x="306" y="186" class="to">P = m₁g</text>
+<line x1="200" y1="280" x2="200" y2="226" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="166" y="230" class="ts">N_A</text>
+<line x1="460" y1="280" x2="460" y2="196" class="s" marker-end="url(#as)" stroke-width="2.4"/><text x="466" y="214" class="ts">N_B</text>
+<line x1="460" y1="280" x2="380" y2="280" class="o" marker-end="url(#ag)" style="stroke:var(--grn)"/><text x="384" y="270" style="fill:var(--grn);font-size:15px;font-weight:600">T_B</text>
+<line x1="320" y1="60" x2="400" y2="60" class="s" marker-end="url(#as)"/><text x="330" y="52" class="ts">v₁/₀</text>
+<line x1="200" y1="316" x2="300" y2="316" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="244" y="312" class="t">a</text>
+<line x1="300" y1="316" x2="460" y2="316" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="376" y="312" class="t">b</text>
+<line x1="600" y1="110" x2="600" y2="280" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="608" y="200" class="t">c</text><line x1="300" y1="110" x2="610" y2="110" class="d"/>
+<rect x="572" y="262" width="22" height="16" rx="6" class="bx"/><text x="560" y="254" class="t">chaton</text>
+</svg><figcaption>G(0;0) ; A(−a ; −c) ; B(b ; −c) par rapport à G. Le freinage T_B est au contact avant, sous G : il crée un moment qui fait basculer vers l'avant.</figcaption></figure>
+<div class="q"><b class="n">1–2</b><h3>Bilan des actions extérieures sur (1)</h3><figure class="ovf"><div class="ov"><img src="img/p828.jpg" alt="Réponse q. 1 : forces sur l'ensemble Cycliste + Vélo."><svg viewBox="0 0 964 750"><line x1="330" y1="279" x2="330" y2="410" stroke="#d9480f" marker-end="url(#mr)"/><text x="340" y="400" fill="#d9480f">P (0 ; −m₁g ; 0)</text><line x1="168" y1="616" x2="168" y2="520" stroke="#1864ab" marker-end="url(#mb)"/><text x="20" y="510" fill="#1864ab">F_A (0 ; N_A ; 0)</text><line x1="542" y1="616" x2="542" y2="490" stroke="#1864ab" marker-end="url(#mb)"/><text x="552" y="495" fill="#1864ab">F_B (0 ; N_B ; 0)</text><line x1="542" y1="616" x2="440" y2="616" stroke="#2b8a3e" marker-end="url(#mg)"/><text x="250" y="596" fill="#2b8a3e">T_B (−T_B ; 0 ; 0)</text><circle cx="330" cy="279" r="6" fill="#d9480f"/></svg></div><figcaption>Réponse q. 1 : forces sur l'ensemble Cycliste + Vélo.</figcaption></figure>
+<div class="res">\(\vec P(0\,;-m_1g)\) en G ; \(\vec F_A(0\,;N_A)\) en A ; \(\vec F_B(0\,;N_B)\) en B ; \(\vec T_B(-T_B\,;0)\) en B</div>
+<p>Pas de force tangentielle en A (roue libre, frottements négligés).</p></div>
+<div class="q"><b class="n">3</b><h3>Quantité de mouvement</h3><div class="res">\(\vec P_{1/0}=m_1\,v_{1/0}(t)\,\vec x_0\)</div></div>
+<div class="q"><b class="n">4</b><h3>PFD (résultantes)</h3>
+\[m_1a_{1/0}\vec x_0=\vec P+\vec F_A+\vec F_B+\vec T_B\]
+<div class="res">Sur \(\vec x_0\) : \(m_1a_{1/0}=-T_B\ \ (A)\qquad\) Sur \(\vec y_0\) : \(0=N_A+N_B-m_1g\ \ (B)\)</div>
+<p class="note">Sur y : y_G constant donc accélération verticale nulle.</p></div>
+<div class="q"><b class="n">5</b><h3>Moments en G</h3>
+<p>\(\vec{GA}=(-a\,;-c)\), \(\vec{GB}=(b\,;-c)\). Composante z de \((X;Y)\wedge(F_x;F_y)\) : \(XF_y-YF_x\).</p>
+<div class="res">\(\vec M_G(\vec P)=\vec0\quad\vec M_G(\vec F_A)=-aN_A\,\vec z_0\quad\vec M_G(\vec F_B)=bN_B\,\vec z_0\quad\vec M_G(\vec T_B)=-cT_B\,\vec z_0\)</div>
+<p class="note">Pour T_B : \(b\cdot0-(-c)(-T_B)=-cT_B\).</p></div>
+<div class="q"><b class="n">6</b><h3>Moment cinétique en G</h3><div class="res">\(\vec L_{G\,1/0}=I_{1G}\,\dot\theta\,\vec z_0\)</div></div>
+<div class="q"><b class="n">7</b><h3>TMC en G (relation C)</h3><div class="res">\(I_{1G}\,\ddot\theta=-aN_A+bN_B-cT_B\qquad(C)\)</div></div>
+<div class="q"><b class="n">8</b><h3>Roue arrière au sol</h3><p>θ = θ̇ = θ̈ = 0, donc le membre de gauche est nul :</p><div class="res">\(-aN_A+bN_B-cT_B=0\)</div></div>
+<div class="q"><b class="n">9</b><h3>Expression de N_A (relation D)</h3>
+<p>De (B) : \(N_B=m_1g-N_A\). Dans (C) : \(-aN_A+b(m_1g-N_A)-cT_B=0\).</p>
+<div class="res">\(N_A=\dfrac{b\,m_1g-c\,T_B}{a+b}\qquad(D)\)</div></div>
+<div class="q"><b class="n">10</b><h3>Expression de N_B (relation E)</h3>
+<p>De (B) : \(N_A=m_1g-N_B\). Dans (C) : \(-a(m_1g-N_B)+bN_B-cT_B=0\).</p>
+<div class="res">\(N_B=\dfrac{a\,m_1g+c\,T_B}{a+b}\qquad(E)\)</div>
+<p class="note">Plus on freine, plus l'appui passe sur la roue avant (transfert de charge).</p></div>
+<div class="q"><b class="n">11</b><h3>Condition pour annuler N_A</h3><div class="res">\(N_A=0\iff T_B=\dfrac{b\,m_1g}{c}\)</div></div>
+<div class="q"><b class="n">12</b><h3>N_B dans ce cas</h3><p>(B) avec N_A = 0 (ou E avec T_B ci-dessus) :</p><div class="res">\(N_B=m_1g\)</div></div>
+<div class="q"><b class="n">13</b><h3>Condition d'adhérence (inéquation F)</h3>
+\[T_B\le f\,N_B\iff\frac{bm_1g}{c}\le m_1g\]
+<div class="res">\(b\le c\qquad(F)\)</div></div>
+<div class="q"><b class="n">14</b><h3>Application</h3>
+<p>b = 580 mm &lt; c = 900 mm : F est vérifiée. Le pneu peut transmettre \(T_B=\frac{0{,}58\times850}{0{,}9}\approx548\) N ≤ N_B = 850 N sans glisser.</p>
+<div class="res">Oui : un freinage appuyé peut délester la roue arrière → risque de « soleil ».</div></div>
+<div class="q"><b class="n">15</b><h3>Accélération</h3>
+<div class="res">\(a_{1/0}=-\dfrac{T_B}{m_1}=-\dfrac{547}{85}\approx-6{,}44\ \text{m/s}^2\)</div>
+<p>Signe négatif : accélération opposée à la vitesse, c'est une décélération. (547 N est juste sous la limite de 548 N : la roue arrière effleure le sol.)</p></div>
+<div class="q"><b class="n">16</b><h3>Graphe v(t)</h3>
+<figure class="fig"><svg viewBox="0 0 700 220">
+<line x1="60" y1="180" x2="680" y2="180" class="k" marker-end="url(#ai)"/><line x1="60" y1="190" x2="60" y2="15" class="k" marker-end="url(#ai)"/><text x="68" y="24" class="t">v₁/₀ (m/s)</text><text x="664" y="200" class="t">t</text>
+<path d="M60 50 L260 50 L470 180" class="o"/><text x="10" y="55" class="t">8,33</text>
+<line x1="260" y1="174" x2="260" y2="186" class="k"/><text x="252" y="204" class="t">t₀</text><text x="462" y="204" class="t">t₁</text>
+<path d="M260 50 L470 180 L260 180z" fill="var(--acc)" opacity=".15"/><text x="290" y="160" class="to">aire = Δx_a</text>
+<text x="380" y="100" class="ts">pente = a = −6,44 m/s²</text>
+<line x1="260" y1="30" x2="470" y2="30" class="k" marker-start="url(#ai)" marker-end="url(#ai)"/><text x="310" y="22" class="t">t₁ − t₀ ≈ 1,29 s</text>
+</svg></figure></div>
+<div class="q"><b class="n">17</b><h3>Distance d'arrêt</h3>
+<p>\(v_i=30/3{,}6=8{,}33\) m/s. Mouvement uniformément décéléré : \(v(t)=v_i+a(t-t_0)\) ; arrêt quand v = 0 :</p>
+\[t_1-t_0=\frac{-v_i}{a}=\frac{8{,}33}{6{,}44}\approx1{,}29\ \text{s}\]
+<p>Distance = aire du triangle sous v(t) (ou intégration de v) :</p>
+\[\Delta x_a=\int_{t_0}^{t_1}v\,dt=\tfrac12v_i(t_1-t_0)=\frac{v_i^2}{2|a|}=\frac{8{,}33^2}{2\times6{,}44}\]
+<div class="res">\(\Delta x_a\approx5{,}40\ \text{m}<6\ \text{m}\) : le chaton est sauf (de 60 cm)</div></div>
+</div></section>
+
+<footer class="band note"><div class="wrap">Corrigé rédigé à partir du poly « Dynamique – Cours et Exercices, L2 S3 2026-2027 » (ENSM) et de la feuille de réponses pour l'auto-contrôle. Valeurs arrondies à 3 chiffres significatifs.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const w=document.getElementById('wheel');
+let s='';const cx=230,cy=165,R=120;
+s+=`<circle cx="${cx}" cy="${cy}" r="${R-22}" class="bx" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${R}" class="d"/>`;
+for(let i=0;i<46;i++){const t=i*2*Math.PI/46,x=cx+R*Math.cos(t),y=cy-R*Math.sin(t),deg=-t*180/Math.PI;
+const hl=i===0?'style="fill:var(--acc);stroke:var(--acc)"':(i===23?'style="fill:var(--bg);stroke:var(--grn);stroke-width:2"':'');
+s+=`<rect x="${x-11}" y="${y-3.5}" width="22" height="7" rx="3" transform="rotate(${deg} ${x} ${y})" class="bx" ${hl}/>`}
+s+=`<line x1="${cx}" y1="${cy}" x2="${cx+175}" y2="${cy}" class="k" marker-end="url(#ai)"/><text x="${cx+168}" y="${cy-8}" class="t">x₁</text>`;
+s+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-160}" class="k" marker-end="url(#ai)"/><text x="${cx+8}" y="${cy-150}" class="t">y₁</text>`;
+s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="${cx-30}" y="${cy+22}" class="t">B</text>`;
+s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(0.7)}" y2="${cy-R*Math.sin(0.7)}" class="k"/><text x="${cx+40}" y="${cy-55}" class="t">R_d</text>`;
+s+=`<text x="${cx+R+18}" y="${cy+28}" class="to">aube 1 (72 g)</text><text x="${cx-R-112}" y="${cy+28}" style="fill:var(--grn);font-size:15px;font-weight:600">aube 24 (66 g)</text>`;
+s+=`<g transform="translate(470,60)"><text x="0" y="0" class="ts">Après détachement</text><text x="0" y="28" class="t">G se décale vers l'aube 1 :</text><text x="0" y="52" class="t">x_G ≈ 5,63·10⁻⁵ m (0,056 mm)</text><text x="0" y="84" class="t">Effort tournant au pivot :</text><text x="0" y="108" class="to">≈ 10,8 kN à 477 Hz</text><text x="0" y="140" class="t">β_a = 360°/46 = 7,83°</text></g>`;
+w.innerHTML=s;
+const go=()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});else setTimeout(go,100)};
+go();
+}
+</script>
+</body>
+</html>
